@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Urban Football Atlas</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#050505;
+  --accent:#d90429;
+  --muted:#9ca3af;
+}
+
+body{
+  margin:0;
+  font-family:Inter;
+  background:var(--bg);
+  color:white;
+  overflow:hidden;
+}
+
+/* LAYOUT */
+.app{
+  display:flex;
+  height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:280px;
+  padding:24px;
+  border-right:1px solid rgba(255,255,255,0.08);
+  display:none;
+}
+
+@media(min-width:1024px){
+  .sidebar{display:flex;flex-direction:column;justify-content:space-between;}
+}
+
+/* FEED */
+.feed{
+  flex:1;
+  height:100vh;
+  overflow-y:scroll;
+  scroll-snap-type:y mandatory;
+}
+
+.slide{
+  height:100vh;
+  scroll-snap-align:start;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* GLASS */
+.glass{
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:24px;
+}
+
+/* ACTION BUTTONS */
+.action{
+  position:absolute;
+  right:20px;
+  bottom:120px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.btn{
+  background:rgba(255,255,255,0.08);
+  padding:10px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.btn:hover{
+  transform:scale(1.1);
+}
+
+/* HERO */
+.hero-text{
+  text-align:center;
+  max-width:600px;
+}
+
+/* OVERLAY */
+.overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,0.8),transparent);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR (from original prototype) -->
+<aside class="sidebar">
+
+  <div>
+    <h1 class="text-3xl font-black">
+      URBAN<br>
+      <span style="color:var(--accent)">FOOTBALL</span>
+    </h1>
+
+    <p class="text-sm text-gray-400 mt-4">
+      Street football • Highlights • Freestyle talents
+    </p>
+
+    <div class="mt-8 space-y-3">
+      <div class="glass p-3">🏠 Feed</div>
+      <div class="glass p-3">🔥 Trending</div>
+      <div class="glass p-3">⭐ Premium</div>
+      <div class="glass p-3">🛒 Store</div>
+    </div>
+  </div>
+
+  <div class="glass p-4">
+    <p class="font-bold">@atlas</p>
+    <p class="text-xs text-gray-400">Season 2026</p>
+  </div>
+
+</aside>
+
+<!-- FEED -->
+<main id="feed" class="feed"></main>
+
+</div>
+
+<script>
+
+/* =========================
+   DATA (FOOTBALL ONLY)
+========================= */
+
+const feedData = [
+  {
+    type:"hero",
+    title:"URBAN FOOTBALL ATLAS",
+    subtitle:"TikTok Football Experience"
+  },
+
+  {
+    type:"tiktok",
+    id:"7483186267425885495",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7486959065617157381",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7610825474868006164",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7575210929944595768",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7573752171280223499",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7505150551840132358",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7497218818964606213",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7486474832289287429",
+    creator:"@alex.goetz"
+  },
+  {
+    type:"tiktok",
+    id:"7447228395525508357",
+    creator:"@alex.goetz"
+  },
+
+  {
+    type:"premium",
+    title:"UNLOCK PREMIUM FOOTBALL",
+    desc:"HD highlights • Archives • Exclusive street football"
+  }
+];
+
+/* =========================
+   STATE (LIKE / SAVE)
+========================= */
+
+const state = {
+  likes:{},
+  saves:{}
+};
+
+/* =========================
+   RENDER
+========================= */
+
+function render(){
+  document.getElementById("feed").innerHTML =
+  feedData.map(item => {
+
+    if(item.type==="hero"){
+      return `
+      <section class="slide">
+        <div class="hero-text">
+          <h1 class="text-5xl font-black">${item.title}</h1>
+          <p class="text-gray-400 mt-4">${item.subtitle}</p>
+        </div>
+      </section>`;
+    }
+
+    if(item.type==="tiktok"){
+      return `
+      <section class="slide">
+
+        <div class="glass p-3">
+
+          <p class="text-xs text-red-500 mb-2">${item.creator}</p>
+
+          <blockquote class="tiktok-embed"
+            cite="https://www.tiktok.com/video/${item.id}"
+            data-video-id="${item.id}">
+            <section></section>
+          </blockquote>
+
+        </div>
+
+        <div class="action">
+
+          <div class="btn" onclick="like('${item.id}')">
+            ❤️ ${state.likes[item.id]||0}
+          </div>
+
+          <div class="btn" onclick="save('${item.id}')">
+            🔖 ${state.saves[item.id]||0}
+          </div>
+
+        </div>
+
+      </section>`;
+    }
+
+    if(item.type==="premium"){
+      return `
+      <section class="slide">
+        <div class="glass p-10 text-center max-w-md">
+          <h2 class="text-3xl font-black">${item.title}</h2>
+          <p class="text-gray-400 mt-4">${item.desc}</p>
+          <button class="mt-6 bg-red-600 text-black px-6 py-3 rounded-xl font-bold">
+            Unlock
+          </button>
+        </div>
+      </section>`;
+    }
+
+  }).join("");
+}
+
+/* =========================
+   LIKE / SAVE SYSTEM
+========================= */
+
+function like(id){
+  state.likes[id] = (state.likes[id]||0)+1;
+  render();
+}
+
+function save(id){
+  state.saves[id] = (state.saves[id]||0)+1;
+  render();
+}
+
+/* =========================
+   AUTO SCROLL (TIKTOK STYLE)
+========================= */
+
+function autoScroll(){
+  const feed = document.getElementById("feed");
+  const slides = document.querySelectorAll(".slide");
+
+  let i=0;
+
+  setInterval(()=>{
+    i++;
+    if(i>=slides.length) i=0;
+
+    slides[i]?.scrollIntoView({behavior:"smooth"});
+  },5000);
+}
+
+/* =========================
+   INIT
+========================= */
+
+render();
+
+/* load TikTok script once */
+const s = document.createElement("script");
+s.src="https://www.tiktok.com/embed.js";
+s.async=true;
+document.body.appendChild(s);
+
+setTimeout(autoScroll,2000);
+
+</script>
+
+</body>
+</html>
